@@ -1,0 +1,83 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Booking Confirmed | Cinebook</title>
+    <link rel="stylesheet" href="{% static 'css/confirmation.css' %}">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="navbar">
+    <div class="logo">🎬 CINEBOOK</div>
+</header>
+
+<!-- CONFIRMATION -->
+<div class="container">
+
+    {% if booking %}
+    <div class="success-icon">✔</div>
+    <h1>Booking <span>Confirmed!</span></h1>
+    <p class="sub">Your tickets have been booked successfully</p>
+
+    <div class="ticket">
+
+        <div class="booking-id">
+            Booking ID<br>
+            <b>{{ booking.booking_id }}</b>
+        </div>
+
+        <div class="ticket-body">
+
+            <div class="info">
+                <h3>🎬 Movie</h3>
+                <p><b>{{ booking.show.movie.title }}</b></p>
+                <span>{{ booking.show.movie.language }} • {{ booking.show.movie.duration }}</span>
+            </div>
+
+            <div class="info">
+                <h3>📍 Theatre</h3>
+                <p><b>{{ booking.show.theatre.name }}</b></p>
+                <span>{{ booking.show.theatre.address }}</span>
+            </div>
+
+            <div class="info">
+                <h3>⏰ Show Time</h3>
+                <p>{{ booking.show.start_time|date:"g:i A" }}</p>
+            </div>
+
+            <div class="info">
+                <h3>📅 Date</h3>
+                <p>{{ booking.show.start_time|date:"l, F j, Y" }}</p>
+            </div>
+
+            <div class="info">
+                <h3>💺 Seats</h3>
+                <p>{{ booking.seats }}</p>
+            </div>
+
+            <hr>
+
+            <div class="price">
+                <div>Tickets ({{ booking.seat_list|length }} × ₹{{ booking.show.price }})</div>
+                <div>₹{{ booking.total_price }}</div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="actions">
+        <a href="{% url 'download_ticket' booking_id=booking.booking_id %}"><button class="download">⬇ Download Ticket</button></a>
+        <a href="/"><button class="home">🏠 Back to Home</button></a>
+    </div>
+    {% else %}
+        <p>Booking not found.</p>
+        <a href="/"><button class="home">🏠 Back to Home</button></a>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

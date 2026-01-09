@@ -1,0 +1,38 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CineBook | Admin Login</title>
+  <link rel="stylesheet" href="{% static 'css/admin_login.css' %}">
+</head>
+<body>
+
+<div class="login-container">
+
+  <div class="card">
+    <h1>🎬 CineBook Admin</h1>
+    <p>Login to manage movies, theatres & shows</p>
+
+    <form method="post" action="{% url 'admin_login' %}">
+      {% csrf_token %}
+      {% if error %}
+      <div class="error">{{ error }}</div>
+      {% endif %}
+
+      <input type="text" name="username" value="{{ username|default:'' }}" placeholder="Admin Username or Email" required>
+      <input type="password" name="password" placeholder="Password" required>
+
+      <button type="submit">Login as Admin</button>
+    </form>
+
+    <div class="footer">
+      ← <a href="/login/">Back to User Login</a>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

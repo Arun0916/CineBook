@@ -1,0 +1,50 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cinebook – Show Timings</title>
+    <link rel="stylesheet" href="{% static 'css/s_style.css' %}">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="navbar">
+    <div class="logo">🎬 CINEBOOK</div>
+    <input type="text" placeholder="Search movies, theatres..." class="search">
+    <div class="right">
+        <select id="citySelect">
+  <option value="">Select City</option>
+  <option value="Chennai">Chennai</option>
+  <option value="Bangalore">Bangalore</option>
+</select>
+        <a href="{% url 'login' %}"><button class="signin">Sign In</button></a>
+    </div>
+</header>
+
+<!-- THEATRE LIST -->
+<div class="container">
+    {% if theatres %}
+        {% for th in theatres %}
+            <div class="theatre-card">
+                <div class="theatre-info">
+                    <h3>{{ th.name }}</h3>
+                    <p>{{ th.address }}</p>
+                </div>
+                <div class="showtimes">
+                    {% for s in shows %}
+                        {% if s.theatre_id == th.id %}
+                            <a href="{% url 'seat' %}?show_id={{ s.id }}"><button>{{ s.start_time|date:"g:i A" }}</button></a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No theatres available.</p>
+    {% endif %}
+</div>
+
+</body>
+</html>

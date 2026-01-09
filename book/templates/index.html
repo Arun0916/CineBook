@@ -1,0 +1,176 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CineBook</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<!--<script>
+const theatres = [
+  {
+    city: "Chennai",
+    name: "PVR Phoenix Mall",
+    movies: [
+      {
+        movie: "Midnight Chase",
+        timings: ["10:00 AM", "1:30 PM", "7:00 PM"]
+      },
+      {
+        movie: "Love in Paris",
+        timings: ["11:00 AM", "4:00 PM"]
+      }
+    ]
+  },
+  {
+    city: "Chennai",
+    name: "INOX Marina Mall",
+    movies: [
+      {
+        movie: "Midnight Chase",
+        timings: ["9:30 AM", "6:30 PM"]
+      }
+    ]
+  },
+  {
+    city: "Bangalore",
+    name: "PVR Orion",
+    movies: [
+      {
+        movie: "Midnight Chase",
+        timings: ["10:15 AM", "8:00 PM"]
+      }
+    ]
+  }
+];
+</script>-->
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <div class="logo"> CINEBOOK</div>
+  <form action="{% url 'index' %}" method="get" class="search-form">
+    <input type="text" name="search_query" placeholder="Search movies, theatres..." class="search" value="{{ search_query }}">
+    <button type="submit" class="search-btn">Search</button> <!-- Visible search button -->
+    <div class="nav-right">
+      <select id="citySelect" name="city_filter" onchange="this.form.submit()">
+        <option value="">Select City</option>
+        {% for city in cities %}
+          <option value="{{ city.name }}" {% if city_filter == city.name %}selected{% endif %}>{{ city.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+
+    <details class="login-dropdown">
+      <summary><button class="btn-red">Login</button></summary>
+      <div class="dropdown-menu">
+        <a href="{% url 'login' %}">User Login</a>
+        <a href="{% url 'admin_login' %}">Admin Login</a>
+      </div>
+    </details>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <span class="badge"> Now Showing in Theaters</span>
+  <h1>Book Your <span>Cinema</span> Experience</h1>
+  <p>
+    Discover the latest blockbusters and book your seats instantly.
+    Your next movie adventure awaits!
+  </p>
+</section>
+
+<!-- TRENDING -->
+<section class="section">
+  <div class="section-header">
+    <h2> Trending Now</h2>
+    <a href="#">View All →</a>
+  </div>
+
+    <div class="movies">
+    {% for m in movies %}
+      <div class="movie-card">
+        {% if m.image %}
+          <img src="{{ m.image.url }}">
+        {% else %}
+          <img src="https://via.placeholder.com/250x350">
+        {% endif %}
+        <div class="movie-info">
+          <h3>{{ m.title }}</h3>
+          <p>{{ m.language }} • {{ m.duration }}</p>
+          <a href="{% url 'theatre' %}?movie={{ m.id }}"><button>Book Tickets</button></a>
+        </div>
+      </div>
+    {% empty %}
+      <p>No movies available yet.</p>
+    {% endfor %}
+    </div>
+</section>
+
+<div id="theatreList"></div>
+
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="feature-box">
+    <h3>🎥 Premium Experience</h3>
+    <p>Enjoy movies in state-of-the-art theaters with immersive sound.</p>
+  </div>
+
+  <div class="feature-box">
+    <h3>✨ Easy Booking</h3>
+    <p>Select your seats, choose your snacks, and you're ready to go.</p>
+  </div>
+
+  <div class="feature-box">
+    <h3>📈 Best Prices</h3>
+    <p>Get exclusive deals and discounts on your favorite movies.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  © 2024 CineBook. All rights reserved. | Demo Project
+</footer>
+
+</body>
+<script>
+function showTheatres(movieName) {
+  const city = document.getElementById("citySelect").value;
+  const theatreDiv = document.getElementById("theatreList");
+
+  theatreDiv.innerHTML = "";
+
+  if (!city) {
+    alert("Please select a city");
+    return;
+  }
+
+  theatres.forEach(theatre => {
+    if (theatre.city === city) {
+      theatre.movies.forEach(movie => {
+        if (movie.movie === movieName) {
+          const div = document.createElement("div");
+          div.className = "theatre-card";
+
+          div.innerHTML = `
+            <h3>${theatre.name}</h3>
+            <div class="timings">
+              ${movie.timings.map(time =>
+                `<button class="time-btn">${time}</button>`
+              ).join("")}
+            </div>
+          `;
+
+          theatreDiv.appendChild(div);
+        }
+      });
+    }
+  });
+}
+</script>
+</html>

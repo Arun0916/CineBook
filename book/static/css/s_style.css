@@ -1,0 +1,94 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0d1117;
+    color: #fff;
+}
+
+/* NAVBAR */
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 30px;
+    background: #0b0f14;
+    border-bottom: 1px solid #222;
+}
+
+.logo {
+    color: #ff3d3d;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.search {
+    width: 40%;
+    padding: 10px;
+    border-radius: 20px;
+    border: none;
+    background: #1c1f26;
+    color: #fff;
+}
+
+.right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.signin {
+    background: #ff3d3d;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 20px;
+    color: white;
+    cursor: pointer;
+}
+
+/* CONTAINER */
+.container {
+    padding: 30px;
+}
+
+/* THEATRE CARD */
+.theatre-card {
+    background: linear-gradient(145deg, #141922, #0f141c);
+    border: 1px solid #1f2630;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.theatre-info h3 {
+    font-size: 18px;
+    margin-bottom: 5px;
+}
+
+.theatre-info p {
+    color: #8b9bb4;
+    font-size: 14px;
+}
+
+/* SHOWTIMES */
+.showtimes button {
+    background: transparent;
+    border: 1px solid #ff3d3d;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 20px;
+    margin-left: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.showtimes button:hover {
+    background: #ff3d3d;
+}

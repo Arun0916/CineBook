@@ -1,0 +1,256 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CineBook Admin</title>
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <h2>🎬 CineBook</h2>
+    <ul>
+      <li onclick="showSection('movies')">Movies</li>
+      <li onclick="showSection('theatres')">Theatres</li>
+      <li onclick="showSection('shows')">Shows</li>
+    </ul>
+  </aside>
+
+  <!-- Main -->
+  <main class="content">
+    <!-- Dashboard summary -->
+    <div class="stats">
+      <div class="card stat">
+        <h3>Movies</h3>
+        <p>{{ movies_count|default:0 }}</p>
+      </div>
+      <div class="card stat">
+        <h3>Theatres</h3>
+        <p>{{ theatres_count|default:0 }}</p>
+      </div>
+      <div class="card stat">
+        <h3>Shows</h3>
+        <p>{{ shows_count|default:0 }}</p>
+      </div>
+      <div class="card stat">
+        <h3>Bookings</h3>
+        <p>{{ bookings_count|default:0 }}</p>
+      </div>
+    </div>
+
+    <!-- Recent bookings -->
+    <section id="recent-bookings" class="section">
+      <h2>Recent Bookings</h2>
+      {% if recent_bookings %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Show</th>
+            <th>User</th>
+            <th>Seats</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in recent_bookings %}
+          <tr>
+            <td>{{ b.booking_id }}</td>
+            <td>{% if b.show %}{{ b.show.movie.title|default:b.show.id }} @ {{ b.show.start_time }}{% else %}-{% endif %}</td>
+            <td>{% if b.user %}{{ b.user.username }}{% else %}Guest{% endif %}</td>
+            <td>{{ b.seats }}</td>
+            <td>{{ b.total_price }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <p>No recent bookings.</p>
+      {% endif %}
+    </section>
+    <!-- Management Cards: Movies / Theatres / Shows / Bookings -->
+    <section id="management" class="section">
+      <h2>Manage</h2>
+      <div class="cards-grid">
+        <div class="card panel">
+          <h3>Movies ({{ movies_count|default:0 }})</h3>
+          <div class="card-list">
+            {% if movies_list %}
+              {% for m in movies_list|slice:":10" %}
+                <div class="item">
+                  <div style="display:flex;gap:8px;align-items:center;">
+                  {% if m.image %}
+                    <img src="{{ m.image.url }}" alt="{{ m.title }}" class="thumb">
+                  {% else %}
+                    <div class="thumb placeholder"></div>
+                  {% endif %}
+                  <div class="meta">
+                    <strong>{{ m.title }}</strong>
+                    <div class="sub">{{ m.language }} • {{ m.duration }} {% if not m.is_active %}<span style="color:#ffcccb;">(inactive)</span>{% endif %}</div>
+                  </div>
+                  </div>
+                  <form method="post" action="{% url 'admin_dashboard' %}" style="display:inline; margin-left:10px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_movie">
+                    <input type="hidden" name="movie_id" value="{{ m.id }}">
+                    <button type="submit" onclick="return confirm('Delete movie {{ m.title }}?')">Delete</button>
+                  </form>
+                </div>
+              {% endfor %}
+            {% else %}
+              <p>No movies yet.</p>
+            {% endif %}
+          </div>
+          <a class="view-all" href="#movies">Add / View All</a>
+        </div>
+
+        <div class="card panel">
+          <h3>Theatres ({{ theatres_count|default:0 }})</h3>
+          <div class="card-list">
+            {% if theatres_list %}
+              {% for t in theatres_list|slice:":10" %}
+                <div class="item">
+                  <div class="thumb placeholder small"></div>
+                  <div class="meta">
+                    <strong>{{ t.name }}</strong>
+                    <div class="sub">{{ t.city.name }} {% if not t.is_active %}<span style="color:#ffcccb;">(inactive)</span>{% endif %}</div>
+                  </div>
+                  <form method="post" action="{% url 'admin_dashboard' %}" style="display:inline;margin-left:10px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_theatre">
+                    <input type="hidden" name="theatre_id" value="{{ t.id }}">
+                    <button type="submit" onclick="return confirm('Delete theatre {{ t.name }}?')">Delete</button>
+                  </form>
+                </div>
+              {% endfor %}
+            {% else %}
+              <p>No theatres yet.</p>
+            {% endif %}
+          </div>
+          <a class="view-all" href="#theatres">Add / View All</a>
+        </div>
+
+        <div class="card panel">
+          <h3>Shows ({{ shows_count|default:0 }})</h3>
+          <div class="card-list">
+            {% if shows_list %}
+              {% for s in shows_list|slice:":10" %}
+                <div class="item">
+                  <div class="thumb placeholder small"></div>
+                  <div class="meta">
+                    <strong>{{ s.movie.title }}</strong>
+                    <div class="sub">{{ s.theatre.name }} • {{ s.start_time }} {% if not s.is_active %}<span style="color:#ffcccb;">(inactive)</span>{% endif %}</div>
+                  </div>
+                  <form method="post" action="{% url 'admin_dashboard' %}" style="display:inline;margin-left:10px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_show">
+                    <input type="hidden" name="show_id" value="{{ s.id }}">
+                    <button type="submit" onclick="return confirm('Delete show for {{ s.movie.title }} @ {{ s.theatre.name }}?')">Delete</button>
+                  </form>
+                </div>
+              {% endfor %}
+            {% else %}
+              <p>No shows yet.</p>
+            {% endif %}
+          </div>
+          <a class="view-all" href="#shows">Add / View All</a>
+        </div>
+
+        <div class="card panel">
+          <h3>Bookings ({{ bookings_count|default:0 }})</h3>
+          <div class="card-list">
+            {% if recent_bookings %}
+              {% for b in recent_bookings|slice:":8" %}
+                <div class="item">
+                  <div class="thumb placeholder tiny"></div>
+                  <div class="meta">
+                    <strong>{{ b.booking_id }}</strong>
+                    <div class="sub">{{ b.seats }} • ₹{{ b.total_price }}</div>
+                  </div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <p>No recent bookings.</p>
+            {% endif %}
+          </div>
+          <a class="view-all" href="#recent-bookings">View All</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Movies -->
+    <section id="movies" class="section active">
+      <h1>Add Movie</h1>
+      <form method="post" action="{% url 'admin_dashboard' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_movie">
+        <input type="text" name="title" placeholder="Movie Title" required>
+        <input type="text" name="language" placeholder="Language">
+        <input type="text" name="duration" placeholder="Duration">
+        <input type="file" name="image" accept="image/*">
+        <button type="submit">Add Movie</button>
+      </form>
+    </section>
+
+    <!-- Theatres -->
+    <section id="theatres" class="section">
+      <h1>Add Theatre</h1>
+      <form method="post" action="{% url 'admin_dashboard' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_theatre">
+        <input type="text" name="name" placeholder="Theatre Name" required>
+        <input type="text" name="city" placeholder="City" required>
+        <input type="text" name="address" placeholder="Location">
+        <button type="submit">Add Theatre</button>
+      </form>
+    </section>
+
+    <!-- Shows -->
+    <section id="shows" class="section">
+      <h1>Add Show</h1>
+      <form method="post" action="{% url 'admin_dashboard' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_show">
+        <label>Movie</label>
+        <select name="movie_id" required>
+          <option value="">-- Select Movie --</option>
+          {% for m in movies_list %}
+            <option value="{{ m.id }}">{{ m.title }}</option>
+          {% endfor %}
+        </select>
+
+        <label>Theatre</label>
+        <select name="theatre_id" required>
+          <option value="">-- Select Theatre --</option>
+          {% for t in theatres_list %}
+            <option value="{{ t.id }}">{{ t.name }} ({{ t.city.name }})</option>
+          {% endfor %}
+        </select>
+
+        <label>Start Time</label>
+        <input type="datetime-local" name="start_time" required>
+
+        <input type="number" step="0.01" name="price" placeholder="Ticket Price">
+        <button type="submit">Add Show</button>
+      </form>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  function showSection(section) {
+  document.querySelectorAll('.section').forEach(sec => {
+    sec.classList.remove('active');
+  });
+  document.getElementById(section).classList.add('active');
+}
+
+</script>
+</body>
+</html>

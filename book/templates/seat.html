@@ -1,0 +1,269 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Select Seats | Cinebook</title>
+    <link rel="stylesheet" href="{% static 'css/seat.css' %}">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="navbar">
+    <div class="logo">🎬 CINEBOOK</div>
+    <div class="right">
+        <span class="location">📍 {% if show %}{{ show.theatre.city.name }}{% else %}Phoenix{% endif %}</span>
+        {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}" class="signin">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="signin">Sign In</a>
+        {% endif %}
+    </div>
+</header>
+
+<!-- MOVIE INFO -->
+<div class="movie-bar">
+    <a class="back">← Back to Showtimes</a>
+    <div class="movie-info">
+        <h3>{% if show %}{{ show.movie.title }}{% else %}Select Show{% endif %}</h3>
+        <p>{% if show %}{{ show.movie.language }} • {{ show.movie.duration }}{% endif %}</p>
+    </div>
+    <div class="show-info">
+        {% if show %}{{ show.theatre.name }} • <span>{{ show.start_time|date:"g:i A" }}</span>{% endif %}
+    </div>
+</div>
+
+<!-- SEAT CONTAINER -->
+<div class="seat-container">
+    <h2>Select Your Seats</h2>
+
+    <div class="screen">SCREEN THIS WAY</div>
+
+    <div id="seating">
+        {% if show %}
+            {% for row in seats_by_row %}
+            <div class="row">
+                <div class="label">{{ row.grouper }}</div>
+                <div class="seats-row">
+                {% for seat_booking in row.list %}
+                    {% if seat_booking.status == SeatStatus.BOOKED %}
+                        <div class="seat booked" data-seat="{{ seat_booking.seat }}" data-id="{{ seat_booking.id }}" aria-disabled="true" title="Booked">{{ seat_booking.display_number }}</div>
+                    {% elif seat_booking.status == SeatStatus.LOCKED and seat_booking.locked_by == user %}
+                        <div class="seat locked-you" data-seat="{{ seat_booking.seat }}" data-id="{{ seat_booking.id }}">{{ seat_booking.display_number }}</div>
+                    {% elif seat_booking.status == SeatStatus.LOCKED %}
+                        <div class="seat locked" data-seat="{{ seat_booking.seat }}" data-id="{{ seat_booking.id }}" aria-disabled="true" title="Locked">{{ seat_booking.display_number }}</div>
+                    {% else %}
+                        <div class="seat available" data-seat="{{ seat_booking.seat }}" data-id="{{ seat_booking.id }}">{{ seat_booking.display_number }}</div>
+                    {% endif %}
+                {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>No show selected or show not found.</p>
+        {% endif %}
+    </div>
+
+    <!-- LEGEND -->
+    <div class="legend">
+        <span><i class="seat available"></i> Available</span>
+        <span><i class="seat selected"></i> Selected</span>
+        <span><i class="seat locked"></i> Locked (Processing)</span>
+        <span><i class="seat booked"></i> Booked</span>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    <span id="count">0 Seats Selected</span>
+    <div class="pay">
+        <span>Total ₹<b id="total">0</b></span>
+        <form id="bookingForm" method="POST" action="{% url 'payment' %}">
+            {% csrf_token %}
+            <input type="hidden" name="show_id" id="show_id" value="{% if show %}{{ show.id }}{% endif %}">
+            <input type="hidden" name="seats" id="seats_input" value="">
+            <div id="locked_seat_ids_inputs"></div> <!-- Container for dynamically added hidden inputs -->
+            <button id="proceedBtn" type="button">Proceed to Pay</button>
+        </form>
+    </div>
+</div>
+
+<script>
+// server-provided auth flag and login URL with next
+var isAuthenticated = {% if user.is_authenticated %}true{% else %}false{% endif %};
+var loginNextUrl = "{% url 'login' %}?next={{ request.get_full_path|urlencode }}";
+
+    const price = {% if show %}{{ show.price }}{% else %}0{% endif %};
+    let selectedSeats = []; // Stores the actual seat DOM elements
+    let selectedSeatCodes = []; // Stores seat codes like 'A1'
+    let selectedSeatBookingIds = []; // Stores SeatBooking IDs
+
+    const seatingDiv = document.getElementById("seating");
+    const seats = seatingDiv.querySelectorAll('.seat');
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+
+    seats.forEach(seat => {
+        if (seat.classList.contains("available") || seat.classList.contains("locked-you")) {
+            seat.onclick = async () => {
+                // require login before attempting to lock/select seats
+                if (!isAuthenticated) {
+                    window.location.href = loginNextUrl;
+                    return;
+                }
+                const seatCode = seat.dataset.seat;
+                const seatId = seat.dataset.id;
+
+                // If selecting now
+                if (!seat.classList.contains('selected')) {
+                    // Attempt to lock this seat via AJAX
+                    try {
+                        const body = new URLSearchParams();
+                        body.append('show_id', document.getElementById('show_id').value);
+                        body.append('seats', seatCode);
+
+                        const res = await fetch("{% url 'lock_seats' %}", {
+                            method: 'POST',
+                            headers: {'X-CSRFToken': csrftoken},
+                            body: body
+                        });
+                        const data = await res.json();
+                        if (!res.ok) {
+                            alert(data.error || 'Could not lock seat');
+                            // Mark UI accordingly
+                            if (data.failed && data.failed.length) {
+                                seat.classList.remove('available');
+                                seat.classList.add('locked');
+                                seat.setAttribute('aria-disabled', 'true');
+                            }
+                            return;
+                        }
+
+                        if (data.failed && data.failed.length) {
+                            alert('Seat unavailable: ' + data.failed.map(f => f.seat).join(','));
+                            seat.classList.remove('available');
+                            seat.classList.add('locked');
+                            seat.setAttribute('aria-disabled', 'true');
+                            return;
+                        }
+
+                        // Success: server returned locked entries
+                        const lockedEntry = data.locked && data.locked[0];
+                        if (lockedEntry) {
+                            seat.dataset.id = lockedEntry.id; // set booking id for later unlock/submit
+                            seat.classList.add('selected');
+                            selectedSeats.push(seat);
+                            selectedSeatCodes.push(seatCode);
+                            selectedSeatBookingIds.push(String(lockedEntry.id));
+                            updateSummary();
+                        }
+
+                    } catch (err) {
+                        console.error('Lock request failed', err);
+                        alert('Network error while locking seat');
+                    }
+
+                } else {
+                    // Deselecting -> unlock via AJAX using stored booking id
+                    const lockedId = seat.dataset.id;
+                    try {
+                        const body = new URLSearchParams();
+                        body.append('locked_seat_ids', lockedId);
+                        const res = await fetch("{% url 'unlock_seats' %}", {
+                            method: 'POST',
+                            headers: {'X-CSRFToken': csrftoken},
+                            body: body
+                        });
+                        const data = await res.json();
+                        if (res.ok) {
+                            seat.classList.remove('selected');
+                            selectedSeats = selectedSeats.filter(s => s !== seat);
+                            selectedSeatCodes = selectedSeatCodes.filter(code => code !== seatCode);
+                            selectedSeatBookingIds = selectedSeatBookingIds.filter(id => id !== String(lockedId));
+                            updateSummary();
+            } else {
+                            alert(data.error || 'Could not unlock seat');
+                        }
+                    } catch (err) {
+                        console.error('Unlock request failed', err);
+                        alert('Network error while unlocking seat');
+                    }
+                }
+            };
+        }
+});
+
+function updateSummary() {
+    document.getElementById("count").innerText =
+            `${selectedSeats.length} Seats Selected`;
+    document.getElementById("total").innerText =
+            (selectedSeats.length * price).toFixed(2); // Format to 2 decimal places
+    }
+
+// submit selected seats to server
+document.getElementById('proceedBtn').onclick = function () {
+        if (selectedSeats.length === 0) {
+        alert('Please select at least one seat');
+        return;
+    }
+
+    if (!isAuthenticated) {
+        // send user to login page and preserve current url
+        window.location.href = loginNextUrl;
+        return;
+    }
+
+        document.getElementById('seats_input').value = selectedSeatCodes.join(',');
+
+        // Clear previous hidden inputs for locked_seat_ids
+        const lockedIdsContainer = document.getElementById('locked_seat_ids_inputs');
+        lockedIdsContainer.innerHTML = '';
+
+        // Add hidden inputs for each locked_seat_id
+        selectedSeatBookingIds.forEach(id => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'locked_seat_ids';
+            input.value = id;
+            lockedIdsContainer.appendChild(input);
+        });
+
+    // submit form
+        console.log('Submitting form with seats:', selectedSeatCodes.join(','));
+        console.log('Submitting form with locked_seat_ids:', selectedSeatBookingIds);
+    document.getElementById('bookingForm').submit();
+}
+
+    // Try to release locks if user navigates away without completing booking
+    window.addEventListener('beforeunload', function (e) {
+        if (!selectedSeatBookingIds.length) return;
+        try {
+            const url = "{% url 'unlock_seats' %}";
+            const form = new FormData();
+            form.append('locked_seat_ids', selectedSeatBookingIds.join(','));
+            if (navigator.sendBeacon) {
+                navigator.sendBeacon(url, form);
+            }
+        } catch (err) {
+            // ignore
+        }
+    });
+</script>
+</body>
+</html>

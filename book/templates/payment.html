@@ -1,0 +1,405 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Options</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root{
+            --primary-start: #667eea;
+            --primary-end: #764ba2;
+            --muted: #f0f4ff;
+            --accent: #667eea;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0d1117;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #0d1117;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            
+        }
+
+        h1 {
+            text-align: center;
+            color: #ff3d3d;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #8b9bb4;
+            margin-bottom: 40px;
+            font-size: 16px;
+        }
+
+        .payment-buttons {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .payment-btn {
+            flex: 1;
+            min-width: 200px;
+            padding: 20px;
+            border: 2px solid #1f2630;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #141922, #0f141c);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .payment-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(102,126,234,0.08);
+        }
+
+        .payment-btn.active {
+            border-color: var(--primary-start);
+            background: linear-gradient(145deg, #141922, #0f141c);
+            box-shadow: 0 10px 20px rgba(102,126,234,0.12);
+        }
+
+        .payment-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .payment-btn h3 {
+            color: #ffffffff;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .payment-btn p {
+            color: #fff8f8ff;
+            font-size: 14px;
+        }
+
+        .payment-details {
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .payment-details.active {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary-start) 0%, var(--primary-end) 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        .info-box {
+            background: var(--muted);
+            border-left: 4px solid var(--accent);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .info-box h4 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .info-box p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .upi-apps {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .upi-app {
+            background: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .cod-notes {
+            background: #fff9e6;
+            border: 1px solid #ffd700;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .cod-notes h4 {
+            color: #b8860b;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .cod-notes ul {
+            margin-left: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .cod-notes li {
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .payment-buttons {
+                flex-direction: column;
+            }
+
+            .row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Payment Method</h1>
+        <p class="subtitle">Confirm your booking and choose a payment option</p>
+
+        <!-- Payment Method Buttons -->
+        <div class="payment-buttons">
+            <div class="payment-btn" onclick="showPaymentMethod('netbanking', this)">
+                <div class="payment-icon">💳</div>
+                <h3>Net Banking</h3>
+                <p>Debit/Credit Card</p>
+            </div>
+
+            <div class="payment-btn" onclick="showPaymentMethod('upi', this)">
+                <div class="payment-icon">📱</div>
+                <h3>UPI Payment</h3>
+                <p>Google Pay, PhonePe</p>
+            </div>
+
+            <!-- Server-provided booking summary and confirm form -->
+            <div class="info-box">
+                <h4>Booking Summary</h4>
+                <p>Show: <b>{{ show.movie.title }}</b></p>
+                <p>Theatre: <b>{{ show.theatre.name }}</b></p>
+                <p>Time: <b>{{ show.start_time|date:"D, j M Y g:i A" }}</b></p>
+                <p>Seats: <b>{{ seats }}</b></p>
+                <p>Total: <b>₹{{ total }}</b></p>
+            </div>
+
+            <form method="POST" action="" id="confirmPaymentForm">
+                {% csrf_token %}
+                <input type="hidden" name="show_id" value="{{ show.id }}">
+                <input type="hidden" name="seats" value="{{ seats }}">
+                {% for sid in locked_seat_ids %}
+                    <input type="hidden" name="locked_seat_ids" value="{{ sid }}">
+                {% endfor %}
+                <input type="hidden" name="confirm" value="1">
+                <button type="submit" class="submit-btn">Confirm & Pay ₹{{ total }}</button>
+            </form>
+
+            <!-- Net Banking Details -->
+            <div id="netbanking" class="payment-details">
+            <div class="info-box">
+                <h4>Enter Your Card Details</h4>
+                <p>Your payment information is secure and encrypted</p>
+            </div>
+
+            <div class="form-group">
+                <label>Card Number</label>
+                <input type="text" id="cardNumber" placeholder="1234 1234 1234 1234" maxlength="19">
+            </div>
+
+            <div class="form-group">
+                <label>Cardholder Name</label>
+                <input type="text" id="cardName" placeholder="John Doe">
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label>Expiry Date</label>
+                    <input type="text" id="expiryDate" placeholder="MM/YY" maxlength="5">
+                </div>
+                <div class="form-group">
+                    <label>CVV</label>
+                    <input type="text" id="cvv" placeholder="123" maxlength="3">
+                </div>
+            </div>
+
+            <button class="submit-btn" onclick="processPayment('netbanking')">Pay Now</button>
+        </div>
+
+        <!-- UPI Payment Details -->
+        <div id="upi" class="payment-details">
+            <div class="info-box">
+                <h4>UPI Payment</h4>
+                <p>Enter your UPI ID to complete the payment</p>
+                <div class="upi-apps">
+                    <span class="upi-app">Google Pay</span>
+                    <span class="upi-app">PhonePe</span>
+                    <span class="upi-app">Paytm</span>
+                    <span class="upi-app">BHIM</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>UPI ID</label>
+                <input type="text" id="upiId" placeholder="yourname@upi">
+            </div>
+
+            <button class="submit-btn" onclick="processPayment('upi')">Pay with UPI</button>
+        </div>
+
+        
+    <script>
+        function showPaymentMethod(method, clickedButton) {
+            // Remove active class from all buttons
+            const buttons = document.querySelectorAll('.payment-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Hide all payment details
+            const details = document.querySelectorAll('.payment-details');
+            details.forEach(detail => detail.classList.remove('active'));
+
+            // Show selected payment details
+            document.getElementById(method).classList.add('active');
+
+            // Add active class to clicked button
+            clickedButton.classList.add('active');
+        }
+
+        function processPayment(method) {
+            if (method === 'netbanking') {
+                const cardNumber = document.getElementById('cardNumber').value;
+                const cardName = document.getElementById('cardName').value;
+                const expiryDate = document.getElementById('expiryDate').value;
+                const cvv = document.getElementById('cvv').value;
+
+                if (!cardNumber || !cardName || !expiryDate || !cvv) {
+                    alert('Please fill in all card details');
+                    return;
+                }
+                alert('Processing Net Banking Payment...\nCard: ' + cardNumber.slice(-4));
+                document.getElementById('confirmPaymentForm').submit();
+            } else if (method === 'upi') {
+                const upiId = document.getElementById('upiId').value;
+                if (!upiId) {
+                    alert('Please enter your UPI ID');
+                    return;
+                }
+                alert('Processing UPI Payment...\nUPI ID: ' + upiId);
+                document.getElementById('confirmPaymentForm').submit();
+            }
+        }
+
+        // Format card number with spaces
+        document.addEventListener('DOMContentLoaded', function() {
+            const cardNumberInput = document.getElementById('cardNumber');
+            if (cardNumberInput) {
+                cardNumberInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\s/g, '');
+                    let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+                    e.target.value = formattedValue;
+                });
+            }
+
+            // Format expiry date
+            const expiryInput = document.getElementById('expiryDate');
+            if (expiryInput) {
+                expiryInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length >= 2) {
+                        value = value.slice(0, 2) + '/' + value.slice(2, 4);
+                    }
+                    e.target.value = value;
+                });
+            }
+        });
+    </script>
+</body>
+</html>

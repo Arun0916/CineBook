@@ -1,0 +1,157 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0d1117;
+    color: #fff;
+}
+
+/* NAVBAR */
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 30px;
+    border-bottom: 1px solid #222;
+}
+
+.logo {
+    color: #ff3d3d;
+    font-weight: bold;
+    font-size: 20px;
+}
+
+.search {
+    width: 40%;
+    padding: 10px;
+    border-radius: 20px;
+    border: none;
+    background: #1c1f26;
+    color: white;
+}
+
+.signin {
+    background: #ff3d3d;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 20px;
+    color: white;
+}
+
+/* CONTAINER */
+.container {
+    max-width: 700px;
+    margin: 40px auto;
+    text-align: center;
+}
+
+.success-icon {
+    width: 60px;
+    height: 60px;
+    margin: auto;
+    border-radius: 50%;
+    background: #1db954;
+    font-size: 32px;
+    line-height: 60px;
+}
+
+h1 {
+    margin-top: 15px;
+}
+
+h1 span {
+    color: #ff3d3d;
+}
+
+.sub {
+    color: #8b9bb4;
+    margin-bottom: 25px;
+}
+
+/* TICKET */
+.ticket {
+    background: #12161f;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.booking-id {
+    background: #3b1b1f;
+    padding: 15px;
+    font-size: 14px;
+}
+
+.booking-id b {
+    font-size: 18px;
+}
+
+.ticket-body {
+    padding: 20px;
+    text-align: left;
+}
+
+.info {
+    margin-bottom: 15px;
+}
+
+.info h3 {
+    font-size: 13px;
+    color: #ff3d3d;
+}
+
+.info span {
+    font-size: 13px;
+    color: #8b9bb4;
+}
+
+hr {
+    border: none;
+    border-top: 1px dashed #333;
+    margin: 15px 0;
+}
+
+/* PRICE */
+.price {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    color: #ccc;
+}
+
+.total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    margin-top: 10px;
+    color: #ffb703;
+}
+
+/* ACTIONS */
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.actions button {
+    padding: 10px 18px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+}
+
+.download {
+    background: #1c1f26;
+    color: white;
+    border: 1px solid #333;
+}
+
+.home {
+    background: #ff3d3d;
+    color: white;
+}
